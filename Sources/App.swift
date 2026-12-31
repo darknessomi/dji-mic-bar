@@ -210,9 +210,12 @@ enum Headless {
             TxInfo(slot: slot, name: "DJI Mic Mini 2", firmware: "02.03.17.00", batteryLevel: level,
                    charging: false, voiceToneRich: true, voiceToneBright: false)
         }
+        let mini = TxInfo(slot: 1, name: "DJI Mic Mini", batteryLevel: 2, charging: false)
         let scenes: [(String, MicState, Bool, [Int: Double])] = [
             ("linked", MicState(link: .connected, rx: rx, tx: [1: tx(1, 1)], txSettings: settings), true, [1: 0.42]),
             ("two-mics", MicState(link: .connected, rx: rx, tx: [1: tx(1, 2), 2: tx(2, 6)], txSettings: settings),
+             false, [1: 0.3, 2: 0.55]),
+            ("mixed-mics", MicState(link: .connected, rx: rx, tx: [1: mini, 2: tx(2, 2)], txSettings: settings),
              false, [1: 0.3, 2: 0.55]),
             ("not-linked", MicState(link: .connected, rx: rx), true, [:]),
         ]
@@ -255,22 +258,22 @@ enum Headless {
     }
 
     static func glyphs(path: String) {
-        let row = { (size: CGFloat, dimples: Bool) in
+        let row = { (size: CGFloat, model: MicMiniModel) in
             HStack(spacing: size * 0.6) {
-                MicMiniGlyph(style: .filled, size: size, showsDimples: dimples)
-                MicMiniGlyph(style: .outline, size: size, showsDimples: dimples)
-                MicMiniGlyph(style: .slashed, size: size, showsDimples: dimples)
+                MicMiniGlyph(style: .filled, size: size, model: model)
+                MicMiniGlyph(style: .outline, size: size, model: model)
+                MicMiniGlyph(style: .slashed, size: size, model: model)
             }
         }
         let v = VStack(alignment: .leading, spacing: 16) {
-            row(120, true); row(120, false)
+            row(120, .mini2); row(120, .mini)
             HStack(spacing: 24) {
                 MenuBarGlyph(linked: true, connected: true, tx: TxInfo(slot: 1, batteryLevel: 1, charging: false))
                 MenuBarGlyph(linked: true, connected: true, tx: TxInfo(slot: 1, batteryLevel: 4, charging: true))
                 MenuBarGlyph(linked: false, connected: true, tx: nil)
                 MenuBarGlyph(linked: false, connected: false, tx: nil)
             }
-            HStack(spacing: 24) { row(15, true); row(15, false) }
+            HStack(spacing: 24) { row(15, .mini2); row(15, .mini) }
         }
         .padding(16).foregroundStyle(.black).background(Color.white)
         write(ImageRenderer(content: v), to: path)

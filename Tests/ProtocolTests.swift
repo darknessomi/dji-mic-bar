@@ -33,19 +33,27 @@ enum ProtocolTests {
         status[50] = 0x40
         apply(packet: packet(status), to: &state, includeLevels: false)
         precondition(state.tx[1]?.batteryLevel == 4 && state.tx[1]?.voiceToneRich == nil)
+        precondition(state.tx[1]?.miniModel == nil)
+        precondition(TxInfo(slot: 1, name: "DJI Mic Mini 2S").miniModel == nil)
         apply(packet: identity(mic: "DJI Mic Mini"), to: &state, includeLevels: false)
         precondition(state.displayName == "DJI Mic Mini" && state.rx?.name == "DJI Mic Mini 2")
+        precondition(state.tx[1]?.miniModel == .mini)
         precondition(apply(packet: levels, to: &state) == [1: 42])
 
         apply(packet: identity(mic: "DJI Mic Mini 2"), to: &state)
         apply(packet: packet(status), to: &state)
         precondition(state.displayName == "DJI Mic Mini 2" && state.tx[1]?.voiceToneRich == true)
+        precondition(state.tx[1]?.miniModel == .mini2)
         apply(packet: identity(mic: "DJI Mic Mini"), to: &state)
         precondition(state.tx[1]?.voiceToneRich == nil)
         state.tx[2] = TxInfo(slot: 2, name: "DJI Mic Mini")
         precondition(state.displayName == "DJI Mic Mini")
         state.tx[2]?.name = "DJI Mic Mini 2"
         precondition(state.displayName == "DJI Mic Mini + DJI Mic Mini 2")
+        precondition(state.transmitters.map(\.miniModel) == [.mini, .mini2])
+        state.tx[1]?.name = "DJI Mic Mini 2"
+        state.tx[2]?.name = "DJI Mic Mini"
+        precondition(state.transmitters.map(\.miniModel) == [.mini2, .mini])
         state.tx.removeAll()
         precondition(state.displayName == "Receiver · DJI Mic Mini 2")
     }

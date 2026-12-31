@@ -38,6 +38,11 @@ struct RxInfo: Equatable, Codable {
     var clippingControl: Bool?
 }
 
+enum MicMiniModel: String {
+    case mini = "DJI Mic Mini"
+    case mini2 = "DJI Mic Mini 2"
+}
+
 struct TxInfo: Equatable, Codable {
     var slot: Int
     var name: String?
@@ -47,6 +52,8 @@ struct TxInfo: Equatable, Codable {
     var charging: Bool?
     var voiceToneRich: Bool?
     var voiceToneBright: Bool?
+
+    var miniModel: MicMiniModel? { name.flatMap(MicMiniModel.init(rawValue:)) }
 }
 
 struct TxSettings: Equatable, Codable {
@@ -213,7 +220,7 @@ func apply(packet pkt: [UInt8], to state: inout MicState, includeLevels: Bool = 
             t.batteryLevel = bits(b, 7, 2, 0x07) ?? t.batteryLevel
             t.charging = bit(b, 7, 0x02) ?? t.charging
             // Status can arrive before identification. Don't enable tone controls speculatively.
-            if let name = t.name, !name.isEmpty, name != "DJI Mic Mini" {
+            if let name = t.name, !name.isEmpty, t.miniModel != .mini {
                 t.voiceToneRich = bit(b, 9, 0x40) ?? t.voiceToneRich
                 t.voiceToneBright = bit(b, 9, 0x80) ?? t.voiceToneBright
             }

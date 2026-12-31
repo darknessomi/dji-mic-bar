@@ -88,6 +88,8 @@ $BIN --glyphs /tmp/glyphs.png        # 生成所有图标样式
 
 ## 致谢
 
+本项目基于 Alex Zamai 的 [zamai/dji-mic-bar](https://github.com/zamai/dji-mic-bar) 开发，沿用原项目的 [MIT 许可](LICENSE)。
+
 协议解析移植自 [usokawa/dji-mic-mo](https://github.com/usokawa/dji-mic-mo)（[BSD 2-Clause](THIRD_PARTY_LICENSE-dji-mic-mo.md)）。应用包含 [libusb](https://github.com/libusb/libusb)（LGPL 2.1 或更高版本）。在访达中选择「显示包内容」，进入 `Contents/Resources/Licenses` 可查看许可和源码。
 
 DJI Mic Bar 是非官方项目，与大疆无隶属关系，未获大疆背书。DJI 和 DJI Mic 是深圳市大疆创新科技有限公司的商标。

@@ -120,6 +120,9 @@ or `12` for `gain`.
 
 ## Credits
 
+This project builds on Alex Zamai’s [zamai/dji-mic-bar](https://github.com/zamai/dji-mic-bar)
+and retains the original [MIT license](LICENSE).
+
 The protocol parser comes from [usokawa/dji-mic-mo](https://github.com/usokawa/dji-mic-mo)
 ([BSD 2-Clause](THIRD_PARTY_LICENSE-dji-mic-mo.md)). The app includes
 [libusb](https://github.com/libusb/libusb) under LGPL 2.1 or later. In Finder, choose

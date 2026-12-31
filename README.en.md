@@ -55,6 +55,12 @@ to choose **System Settings → Privacy & Security → Open Anyway**.
 DJI Mic Bar uses the receiver’s USB control interface and leaves its audio interface available
 to recording apps. The receiver usually confirms changes within a second.
 
+## DJI resources
+
+- [DJI Mic Mini User Manual (PDF)](https://dl.djicdn.com/downloads/DJI_Mic_Mini/20251230/DJI_Mic_Mini_User_Manual_EN.pdf)
+- [DJI Mic Mini 2 User Manual (PDF)](https://dl.djicdn.com/downloads/MIC_MINI_2/20260421/UM/MINI2_um_en2.pdf)
+- [DJI Mic Mini 2 features and FAQs](https://store.dji.com/uk/product/dji-mic-mini-2?set_region=GB&vid=218901)
+
 ## Build from source
 
 Install the Xcode 26 Command Line Tools or later. The build script downloads the libusb source pinned in

@@ -38,7 +38,11 @@
 
 应用仅使用接收器的 USB 控制接口，录音软件仍可正常使用音频输入。修改设置后，接收器通常会在一秒内回报结果。
 
-设备术语和按键操作参照大疆的 [DJI Mic Mini 用户手册](https://dl.djicdn.com/downloads/DJI_Mic_Mini/20251230/DJI_Mic_Mini_User_Manual_CHS.pdf#page=6) 和 [DJI Mic Mini 2 用户手册](https://dl.djicdn.com/downloads/MIC_MINI_2/20260421/UM/DJI_MIC_MINI2_um_zh-cn.pdf#page=6)。音色预设、降噪等级和自动限幅参照 [DJI Mic Mini 2 官方产品说明](https://store.dji.com/cn/product/dji-mic-mini-2?set_region=CN&vid=218901)。
+## 大疆官方资料
+
+- [DJI Mic Mini 用户手册（PDF）](https://dl.djicdn.com/downloads/DJI_Mic_Mini/20251230/DJI_Mic_Mini_User_Manual_CHS.pdf)
+- [DJI Mic Mini 2 用户手册（PDF）](https://dl.djicdn.com/downloads/MIC_MINI_2/20260421/UM/DJI_MIC_MINI2_um_zh-cn.pdf)
+- [DJI Mic Mini 2 产品介绍与常见问题](https://store.dji.com/cn/product/dji-mic-mini-2?set_region=CN&vid=218901)
 
 ## 从源码构建
 

@@ -142,13 +142,20 @@ struct PopoverView: View {
     var showsSettingControls = true
     /// Screenshots only: AppKit draws switches as inactive when rendered off-screen.
     var drawsStaticSwitches = false
+    var previewInput: String?
 
     private var state: MicState { store.state }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
-            tiles
+            VStack(spacing: 0) {
+                tiles
+                Divider().padding(.horizontal, 10)
+                InputSwitchRow(switcher: store.inputSwitcher, previewInput: previewInput)
+                    .padding(.vertical, 5)
+            }
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.quaternary.opacity(0.6)))
             if !state.transmitters.isEmpty {
                 ForEach(state.transmitters, id: \.slot) { tx in
                     InputMeter(title: state.transmitters.count > 1 ? "Mic \(tx.slot) input" : "Input level",
@@ -245,7 +252,6 @@ struct PopoverView: View {
                 .frame(maxWidth: .infinity)
         }
         .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.quaternary.opacity(0.6)))
     }
 
     private var footer: some View {
@@ -285,15 +291,10 @@ struct PopoverView: View {
             default: return current
             }
         }()
-        SettingRow(icon: icon, title: title, value: onOff(value), on: value == true) {
+        SettingRow(icon: icon, title: title, on: value == true) {
             if editable, let value {
-                let toggle = Toggle(title, isOn: Binding(get: { value }, set: { store.apply(make($0)) }))
-                    .labelsHidden()
-                if drawsStaticSwitches {
-                    toggle.toggleStyle(StaticSwitchStyle())
-                } else {
-                    toggle.toggleStyle(.switch).controlSize(.mini)
-                }
+                SettingSwitch(title: title, isOn: Binding(get: { value }, set: { store.apply(make($0)) }),
+                              drawsStaticSwitch: drawsStaticSwitches)
             } else {
                 SettingValue(onOff(value))
             }
@@ -304,7 +305,7 @@ struct PopoverView: View {
         var tone = VoiceTone(tx: tx) ?? .regular
         if case .voiceTone(_, let t)? = store.pendingChange("voiceTone\(tx.slot)") { tone = t }
         let title: LocalizedStringKey = state.transmitters.count > 1 ? "Voice Tone (Mic \(tx.slot))" : "Voice Tone"
-        return SettingRow(icon: "person.wave.2", title: title, value: tone.title, on: tone != .regular) {
+        return SettingRow(icon: "person.wave.2", title: title, on: tone != .regular) {
             if editable {
                 Picker(title, selection: Binding(get: { tone }, set: { store.apply(.voiceTone(slot: tx.slot, $0)) })) {
                     ForEach(VoiceTone.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -320,7 +321,7 @@ struct PopoverView: View {
         var stereo = rx.stereo == true
         if case .stereo(let v)? = store.pendingChange("stereo") { stereo = v }
         let channel = stereo ? String(localized: "Stereo") : String(localized: "Mono")
-        return SettingRow(icon: "speaker.wave.2", title: "Channel", value: channel, on: true) {
+        return SettingRow(icon: "speaker.wave.2", title: "Channel", on: true) {
             if editable && rx.stereo != nil {
                 Picker("Channel", selection: Binding(get: { stereo }, set: { store.apply(.stereo($0)) })) {
                     Text("Mono").tag(false)
@@ -338,7 +339,7 @@ struct PopoverView: View {
         if case .gain(let v)? = store.pendingChange("gain") { g = v }
         func label(_ g: Int) -> String { g == 0 ? "0 dB" : String(format: "%+d dB", g) }
         let steps = SettingChange.gainSteps.contains(g) ? SettingChange.gainSteps : (SettingChange.gainSteps + [g]).sorted()
-        return SettingRow(icon: "slider.horizontal.3", title: "Output Gain", value: label(g), on: g != 0) {
+        return SettingRow(icon: "slider.horizontal.3", title: "Output Gain", on: g != 0) {
             if editable {
                 Picker("Output Gain", selection: Binding(get: { g }, set: { store.apply(.gain($0)) })) {
                     ForEach(steps, id: \.self) { Text(label($0)).tag($0) }
@@ -469,13 +470,9 @@ struct SectionCard<Content: View>: View {
 struct SettingRow<Control: View>: View {
     var icon: String
     var title: LocalizedStringKey
-    var value: String
+    var subtitle: String? = nil
     var on: Bool
-    var control: Control
-
-    init(icon: String, title: LocalizedStringKey, value: String, on: Bool, @ViewBuilder control: () -> Control) {
-        self.icon = icon; self.title = title; self.value = value; self.on = on; self.control = control()
-    }
+    @ViewBuilder var control: Control
 
     var body: some View {
         HStack(spacing: 10) {
@@ -485,8 +482,18 @@ struct SettingRow<Control: View>: View {
                     .foregroundStyle(on ? Color.white : Color.primary.opacity(0.7))
             }
             .frame(width: 24, height: 24)
-            Text(title).font(.system(size: 12))
-            Spacer()
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.system(size: 12))
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(subtitle)
+                }
+            }
+            Spacer(minLength: 0)
             control
         }
         .padding(.horizontal, 8)
@@ -497,12 +504,43 @@ struct SettingRow<Control: View>: View {
 
 extension SettingRow where Control == Text {
     init(icon: String, title: LocalizedStringKey, value: String, on: Bool) {
-        self.init(icon: icon, title: title, value: value, on: on) { SettingValue(value) }
+        self.init(icon: icon, title: title, on: on) { SettingValue(value) }
     }
 }
 
 /// Read-only value on the right of a setting row.
 func SettingValue(_ s: String) -> Text { Text(s).font(.system(size: 12)).foregroundColor(.secondary) }
+
+private struct SettingSwitch: View {
+    let title: LocalizedStringKey
+    @Binding var isOn: Bool
+    let drawsStaticSwitch: Bool
+
+    var body: some View {
+        let toggle = Toggle(title, isOn: $isOn).labelsHidden().fixedSize()
+        if drawsStaticSwitch {
+            toggle.toggleStyle(StaticSwitchStyle())
+        } else {
+            toggle.toggleStyle(.switch).controlSize(.mini)
+        }
+    }
+}
+
+private struct InputSwitchRow: View {
+    @ObservedObject var switcher: InputSwitcher
+    var previewInput: String?
+
+    var body: some View {
+        let title: LocalizedStringKey = "Auto-Switch System Input"
+        let enabled = previewInput == nil ? $switcher.isEnabled : Binding.constant(true)
+        let detail = previewInput ?? switcher.status ?? String(localized: "Use a backup mic when offline")
+        SettingRow(icon: "arrow.triangle.2.circlepath", title: title, subtitle: detail, on: enabled.wrappedValue) {
+            SettingSwitch(title: title, isOn: enabled, drawsStaticSwitch: previewInput != nil)
+                .accessibilityHint(Text(detail))
+        }
+        .help("Switch away from DJI when all mics are offline or charging. Switch back when a mic is ready unless you changed the input.")
+    }
+}
 
 struct LoginToggle: View {
     @State private var enabled = SMAppService.mainApp.status == .enabled

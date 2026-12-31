@@ -52,6 +52,16 @@
 "Output Gain" = "接收器增益";
 "Safety Track" = "安全音轨";
 
+/* System input */
+"Auto-Switch System Input" = "自动切换系统输入";
+"Use a backup mic when offline" = "发射器离线时使用备用麦克风";
+"Switch away from DJI when all mics are offline or charging. Switch back when a mic is ready unless you changed the input." = "所有发射器离线或充电时切换到其他麦克风。发射器恢复可用时自动切回，期间手动更换输入则保留你的选择。";
+"Current input · %@" = "当前输入 · %@";
+"Built-in Microphone" = "内置麦克风";
+"No backup microphone available." = "没有可用的备用麦克风。";
+"Couldn’t monitor the system input." = "无法监听系统输入变化。";
+"Couldn’t switch the system input." = "无法切换系统输入。";
+
 /* Footer */
 "Firmware %@" = "固件版本 %@";
 "Open at Login" = "登录时打开";

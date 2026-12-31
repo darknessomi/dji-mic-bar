@@ -52,6 +52,16 @@
 "Output Gain" = "Output Gain";
 "Safety Track" = "Safety Track";
 
+/* System input */
+"Auto-Switch System Input" = "Auto-Switch System Input";
+"Use a backup mic when offline" = "Use a backup mic when offline";
+"Switch away from DJI when all mics are offline or charging. Switch back when a mic is ready unless you changed the input." = "Switch away from DJI when all mics are offline or charging. Switch back when a mic is ready unless you changed the input.";
+"Current input · %@" = "Current input · %@";
+"Built-in Microphone" = "Built-in Microphone";
+"No backup microphone available." = "No backup microphone available.";
+"Couldn’t monitor the system input." = "Couldn’t monitor the system input.";
+"Couldn’t switch the system input." = "Couldn’t switch the system input.";
+
 /* Footer */
 "Firmware %@" = "Firmware %@";
 "Open at Login" = "Open at Login";

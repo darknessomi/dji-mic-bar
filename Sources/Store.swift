@@ -28,6 +28,7 @@ final class MicStore: ObservableObject {
     @Published private(set) var menuBarImage = NSImage()
 
     let levels = LevelStore()
+    let inputSwitcher = InputSwitcher()
     private let reader = MicReader()
     private var renderedGlyph: MenuBarGlyph?
     private var timer: Timer?
@@ -60,6 +61,7 @@ final class MicStore: ObservableObject {
     }
 
     func stop() {
+        inputSwitcher.stop()
         timer?.invalidate()
         reader.stop()
     }
@@ -100,12 +102,14 @@ final class MicStore: ObservableObject {
     private func set(state s: MicState) {
         guard s != state else { return }
         state = s
+        inputSwitcher.update(micAvailable: s.link == .connected ? s.hasUsableTransmitter : nil)
         prunePending()
         levels.retain(slots: Set(s.tx.keys))
         renderMenuBarImage()
     }
 
     private func refreshUSB() {
+        inputSwitcher.checkLid()
         let names = attachedDJIProducts()
         let box = names.contains { $0.localizedCaseInsensitiveContains("box") }
         let rx = names.contains { $0.localizedCaseInsensitiveContains("rx") || $0.localizedCaseInsensitiveContains("receiver") }

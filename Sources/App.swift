@@ -26,7 +26,11 @@ struct Main {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        MainActor.assumeIsolated { MicStore.shared.start() }
+        MainActor.assumeIsolated {
+            MicStore.shared.start()
+            // Headless USB tools must never change the system input.
+            MicStore.shared.inputSwitcher.start()
+        }
     }
     func applicationWillTerminate(_ notification: Notification) {
         MainActor.assumeIsolated { MicStore.shared.stop() }
@@ -86,6 +90,7 @@ private struct PanelVisibility: NSViewRepresentable {
 enum Headless {
     struct Dump: Encodable {
         var link: LinkStatus
+        var hasUsableTransmitter: Bool?
         var receiverOnUSB: Bool
         var caseConnected: Bool
         var rx: RxInfo?
@@ -104,7 +109,8 @@ enum Headless {
 
     static func dump() {
         let s = collect(seconds: 5)
-        let out = Dump(link: s.state.link, receiverOnUSB: s.receiverOnUSB, caseConnected: s.caseConnected,
+        let out = Dump(link: s.state.link, hasUsableTransmitter: s.state.hasUsableTransmitter,
+                       receiverOnUSB: s.receiverOnUSB, caseConnected: s.caseConnected,
                        rx: s.state.rx, transmitters: s.state.transmitters, txSettings: s.state.txSettings,
                        levels: Dictionary(uniqueKeysWithValues: s.levels.levels.map { ("\($0.key)", $0.value) }))
         let enc = JSONEncoder()
@@ -226,9 +232,10 @@ enum Headless {
         for (name, state, box, levels) in scenes {
             let store = MicStore()
             store.preview(state: state, caseConnected: box, levels: levels)
+            let input = state.tx.isEmpty ? String(localized: "Built-in Microphone") : "Wireless Mic Rx"
             for scheme in [ColorScheme.light, .dark] {
                 let view = PopoverView(store: store, showsFooterControls: false,
-                                       drawsStaticSwitches: true)
+                                       drawsStaticSwitches: true, previewInput: String(localized: "Current input · \(input)"))
                 writeWindow(view, dark: scheme == .dark, to: "\(dir)/panel-\(name)-\(scheme == .dark ? "dark" : "light").png")
             }
         }

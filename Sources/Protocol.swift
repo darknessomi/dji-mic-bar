@@ -79,6 +79,8 @@ struct MicState: Equatable, Codable {
     var rx: RxInfo? = nil
     var tx: [Int: TxInfo] = [:]          // slot 1…4
     var txSettings: TxSettings? = nil
+    /// Only status reports distinguish an active mic from a linked mic charging in its case.
+    var hasUsableTransmitter: Bool? = nil
 
     var transmitters: [TxInfo] { tx.keys.sorted().compactMap { tx[$0] } }
 
@@ -156,21 +158,26 @@ func apply(packet pkt: [UInt8], to state: inout MicState, includeLevels: Bool = 
     }
 
     var bases: [Int: Int] = [:]
-    var hasRx = false
     switch typ {
     case 0x01 where sz >= 45:
-        hasRx = true
         var i = 45 + Int(d[44])
         while i + 42 <= sz {
             if d[i] == 0x01, let s = slotFor(d[i + 1]) { bases[s] = i }
             i += 42 + Int(d[i + 41])
         }
     case 0x03 where sz >= 41:
-        hasRx = true
         var i = 41
         while i < sz - 31 {
             if d[i] == 0x02, let s = slotFor(d[i + 1]) { bases[s] = i }
             i += 32
+        }
+        if i == sz, bases.count * 32 == sz - 41 {
+            // The physical link mask (packet byte 44) may lead the slot data by a tick.
+            // Wait for its charging flags before deciding whether to switch back.
+            let slots = bases.values.reduce(UInt8(0)) { $0 | d[$1 + 1] }
+            let incomplete = d[33] & 0x0f & ~slots != 0
+            let active = bases.values.contains { d[$0 + 7] & 0x02 == 0 }
+            state.hasUsableTransmitter = incomplete && !active ? nil : active
         }
     case 0x05 where sz >= 10:
         var i = 3
@@ -182,7 +189,7 @@ func apply(packet pkt: [UInt8], to state: inout MicState, includeLevels: Bool = 
         return [:]
     }
 
-    if hasRx {
+    if typ == 0x01 || typ == 0x03 {
         var rx = state.rx ?? RxInfo()
         if typ == 0x01 {
             rx.name = vstr(0, 45) ?? rx.name

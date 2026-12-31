@@ -1,4 +1,4 @@
-[简体中文](README.md) · English
+[简体中文](README.md) · English · [Changelog](CHANGELOG.md#english)
 
 <img src="docs/icon.png" width="128" alt="">
 
@@ -51,9 +51,21 @@ to choose **System Settings → Privacy & Security → Open Anyway**.
   To toggle noise cancellation, press the transmitter’s power button once on the Mini or
   twice on the Mini 2.
 - **Receiver.** Switch between mono and stereo, adjust output gain or toggle the safety track.
+- **Auto-Switch System Input.** The switch sits just below the battery indicators and is off
+  by default. Turn it on to see the macOS default mic under **Current input**.
+  When all transmitters have been disconnected or charging
+  for two seconds, the app switches to a backup mic if DJI is still the macOS default input.
+  It switches back when any transmitter is available again, unless you changed the input
+  or turned the feature off in the meantime.
 
-DJI Mic Bar uses the receiver’s USB control interface and leaves its audio interface available
-to recording apps. The receiver usually confirms changes within a second.
+The app prefers the Mac's built-in mic. If the lid is closed or the Mac has no built-in
+mic, it looks for another connected hardware microphone. If none is available, the panel
+says so and the default stays unchanged.
+
+DJI Mic Bar reads status and sends settings over the USB control interface. The receiver
+usually confirms changes within a second. Auto-switching changes only the macOS default
+input and captures no audio. To follow these changes in a recording or meeting app, set
+that app's input to the system default.
 
 ## DJI resources
 
@@ -78,12 +90,12 @@ removes them after packaging.
 ```
 
 The DMG filename uses the version and build number from [`Info.plist`](Info.plist)
-(`CFBundleShortVersionString` and `CFBundleVersion`). For version 1.0, build 1, the file is
-`build/DJIMicBar-1.0-build1.dmg`.
+(`CFBundleShortVersionString` and `CFBundleVersion`). For version 1.1, build 2, the file is
+`build/DJIMicBar-1.1-build2.dmg`.
 
 [Build DMG](.github/workflows/dmg.yml) runs on each push to `main` or manually via
-**Run workflow** in GitHub Actions. It tests the receiver protocol, mounts the DMG and verifies
-the architecture, runtime dependencies, language resources and local signing. Maintainers
+**Run workflow** in GitHub Actions. It tests the receiver protocol and input switching,
+mounts the DMG and verifies the architecture, runtime dependencies, language resources and local signing. Maintainers
 can publish the resulting DMG artifact on GitHub Releases.
 
 [Renovate](.github/workflows/renovate.yml) checks libusb every Monday and proposes the version
@@ -117,7 +129,7 @@ or `12` for `gain`.
 
 - Only one process can use the receiver’s control interface at a time. Quit DJI Mic Bar
   before opening DJI’s web tool or `dji-mic-mo.py`, and vice versa.
-- A docked transmitter powers off and appears as **Not linked**. The charging case reports
+- A docked transmitter may appear as **Charging** or **Not linked**. The charging case reports
   its USB connection but doesn’t expose its battery level.
 - The receiver reports seven battery steps, with 1 for full and 7 for empty. The tooltip
   shows the remaining charge, so a full battery reads 7 of 7.

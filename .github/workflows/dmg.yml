@@ -28,6 +28,10 @@ jobs:
         run: |
           swiftc Sources/Protocol.swift Tests/ProtocolTests.swift -o "$RUNNER_TEMP/protocol-tests"
           "$RUNNER_TEMP/protocol-tests"
+      - name: Test system input switching
+        run: |
+          swiftc Sources/InputRouting.swift Tests/InputRoutingTests.swift -o "$RUNNER_TEMP/input-routing-tests"
+          "$RUNNER_TEMP/input-routing-tests"
       - name: Build arm64 app and disk image
         run: ./build.sh --dmg
       - name: Verify installation and languages

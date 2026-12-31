@@ -1,4 +1,4 @@
-简体中文 · [English](README.en.md)
+简体中文 · [English](README.en.md) · [更新日志](CHANGELOG.md)
 
 <img src="docs/icon.png" width="128" alt="">
 
@@ -35,8 +35,11 @@
 - **型号与连接**。一代发射器图标为实心，二代多一圈内框。把指针移到电量卡片上可查看型号和电量档位。面板也显示接收器和充电盒是否接入 USB。两代混连效果可查看[浅色截图](docs/screenshots/zh-Hans/panel-mixed-mics-light.png)和[深色截图](docs/screenshots/zh-Hans/panel-mixed-mics-dark.png)。
 - **发射器**。可查看各路输入电平，开关低切、自动限幅（防爆音），为 Mini 2 选择常规、饱满或明亮音色。「发射器指示灯」同时控制所有已连接发射器。要切换降噪，请短按 Mini 发射器电源按键一次，或短按 Mini 2 发射器电源按键两次。
 - **接收器**。可切换单声道与立体声、调节接收器增益、开关安全音轨。
+- **自动切换系统输入**。开关在顶部设备卡片的电量信息下方，默认关闭。开启后，「当前输入」会显示 macOS 默认麦克风的名称。所有发射器都离线或正在充电时，应用会等待 2 秒。如果 macOS 默认输入仍是 DJI，应用会切到备用麦克风。任一发射器恢复可用后，应用会自动切回 DJI。期间手动更换输入或关闭开关，应用会保留你的选择。
 
-应用仅使用接收器的 USB 控制接口，录音软件仍可正常使用音频输入。修改设置后，接收器通常会在一秒内回报结果。
+应用优先使用 Mac 内置麦克风，合盖或没有内置麦克风时才查找其他已连接的实体麦克风。没有可用麦克风时，面板会提示，系统输入保持不变。
+
+应用通过 USB 控制接口读取设备状态和修改设置，接收器通常会在一秒内回报结果。自动切换只更改 macOS 默认输入，不采集音频。录音或会议软件若指定了固定设备，请在软件中选择跟随系统默认输入。
 
 ## 大疆官方资料
 
@@ -56,9 +59,9 @@
 ./build.sh --install   # 替换「应用程序」中的 DJI Mic Bar 并启动
 ```
 
-安装包文件名取自 [`Info.plist`](Info.plist) 中的版本号 `CFBundleShortVersionString` 和构建号 `CFBundleVersion`。当前版本 1.0、构建号 1 对应 `build/DJIMicBar-1.0-build1.dmg`。
+安装包文件名取自 [`Info.plist`](Info.plist) 中的版本号 `CFBundleShortVersionString` 和构建号 `CFBundleVersion`。当前版本 1.1、构建号 2 对应 `build/DJIMicBar-1.1-build2.dmg`。
 
-推送到 `main` 时，[Build DMG](.github/workflows/dmg.yml) 会自动运行。也可在 GitHub Actions 手动点击 **Run workflow**。工作流测试接收器协议，打包后挂载镜像，验证架构、依赖、双语资源和本地签名，再将 DMG 上传至 Artifacts，供维护者发布到 Releases。
+推送到 `main` 时，[Build DMG](.github/workflows/dmg.yml) 会自动运行。也可在 GitHub Actions 手动点击 **Run workflow**。工作流测试接收器协议和系统输入切换逻辑，打包后挂载镜像，验证架构、依赖、双语资源和本地签名，再将 DMG 上传至 Artifacts，供维护者发布到 Releases。
 
 [Renovate](.github/workflows/renovate.yml) 每周一检查 libusb 官方版本。有更新时，会在同一个 PR 中更新版本和源码包的 SHA-256，交由维护者审核，不自动合并。依赖更新 PR 的构建只做验证，不上传安装包。
 
@@ -85,7 +88,7 @@ $BIN --glyphs /tmp/glyphs.png        # 生成所有图标样式
 ## 使用限制
 
 - 接收器的控制接口一次只能由一个程序占用。使用 DJI 网页工具或 `dji-mic-mo.py` 前请退出本应用，反之亦然。
-- 发射器放回充电盒后会关机，面板显示「未连接」。充电盒通过 USB 连接时不提供电量数据，只显示连接状态。
+- 发射器放回充电盒后可能显示「充电中」或「未连接」。充电盒通过 USB 连接时不提供电量数据，只显示连接状态。
 - 接收器上报的电量值从 1（满电）到 7（耗尽）。悬停提示按剩余电量显示，满电为 7/7。
 
 ## 致谢

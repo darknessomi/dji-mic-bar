@@ -67,6 +67,10 @@ Use the Xcode 27 Command Line Tools. The build script downloads the libusb sourc
 [`Dependencies/libusb.conf`](Dependencies/libusb.conf), checks its SHA-256 digest and links it
 statically. The first build needs an internet connection.
 
+Only the `--dmg` option requires Python 3.11 or later with pip. The script verifies the
+[packaging tools](Dependencies/dmgbuild.txt), installs them in a temporary directory and
+removes them after packaging.
+
 ```sh
 ./build.sh             # Create an ad hoc signed build/DJIMicBar.app
 ./build.sh --dmg       # Create and verify the disk image in build/

@@ -6,6 +6,10 @@ case "${1:-}" in
   *) echo "usage: $0 [--install|--dmg]" >&2; exit 2 ;;
 esac
 cd "$(dirname "$0")"
+if [ "${1:-}" = --dmg ] && ! python3 -c 'import pip, sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+  echo "Creating a DMG requires Python 3.11 or later with pip." >&2
+  exit 1
+fi
 MIN_OS=$(plutil -extract LSMinimumSystemVersion raw Info.plist)
 VERSION=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 BUILD=$(plutil -extract CFBundleVersion raw Info.plist)
@@ -50,19 +54,22 @@ cp "$USB/COPYING" "$LICENSES/libusb-LGPL-2.1.txt"
 # Include the exact sources needed to rebuild and relink the static library.
 COPYFILE_DISABLE=1 tar -czf "$LICENSES/Source.tar.gz" build.sh Info.plist LICENSE \
   THIRD_PARTY_LICENSE-dji-mic-mo.md Sources/*.swift Sources/Bridge.h Resources/AppIcon.icns \
-  Resources/*.lproj/Localizable.strings docs/Install.txt Dependencies/libusb.conf "$ARCHIVE"
+  Resources/*.lproj/Localizable.strings Dependencies/libusb.conf "$ARCHIVE" \
+  Dependencies/dmgbuild.txt tools/make-dmg-background.swift tools/dmg-settings.py
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
 echo "built $APP ($VERSION, build $BUILD)"
 
 if [ "${1:-}" = --dmg ]; then
   DMG="build/DJIMicBar-$VERSION-build$BUILD.dmg"
-  mkdir "$WORK/disk"
-  ditto "$APP" "$WORK/disk/DJI Mic Bar.app"
-  ln -s /Applications "$WORK/disk/Applications"
-  cp docs/Install.txt "$WORK/disk/Install - 安装.txt"
-  hdiutil create -ov -fs HFS+ -format UDZO -volname "DJI Mic Bar" -srcfolder "$WORK/disk" "$DMG"
-  hdiutil verify "$DMG"
+  swift tools/make-dmg-background.swift "$WORK"
+  # Write Finder metadata without opening Finder or changing user preferences.
+  python3 -m pip install --quiet --disable-pip-version-check --no-compile \
+    --target "$WORK/dmg-tools" --only-binary=:all: --require-hashes -r Dependencies/dmgbuild.txt
+  PYTHONPATH="$WORK/dmg-tools" python3 -m dmgbuild -s tools/dmg-settings.py \
+    -D "app=$APP" -D "background=$WORK/background.png" "DJI Mic Bar" "$WORK/package.dmg"
+  hdiutil verify "$WORK/package.dmg"
+  mv "$WORK/package.dmg" "$DMG"
   shasum -a 256 "$DMG"
 fi
 

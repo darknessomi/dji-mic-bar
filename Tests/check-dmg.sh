@@ -7,8 +7,12 @@ MOUNT="$WORK/volume"
 APP="$WORK/DJI Mic Bar.app"
 BIN="$APP/Contents/MacOS/DJIMicBar"
 
-hdiutil attach -readonly -nobrowse -mountpoint "$MOUNT" "$1"
-trap 'hdiutil detach "$MOUNT" && rm -rf "$WORK"' EXIT
+diskutil image attach --readOnly --nobrowse --mountPoint "$MOUNT" "$1"
+trap 'diskutil eject "$MOUNT" && rm -rf "$WORK"' EXIT
+test -s "$MOUNT/.DS_Store"
+test -s "$MOUNT/.background.tiff"
+set -- "$MOUNT"/*
+test "$#" -eq 2
 test "$(readlink "$MOUNT/Applications")" = /Applications
 ditto "$MOUNT/DJI Mic Bar.app" "$APP"
 cmp Info.plist "$APP/Contents/Info.plist"

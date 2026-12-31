@@ -21,6 +21,9 @@ jobs:
           persist-credentials: false
       - name: Verify Xcode 27
         run: xcodebuild -version | grep -E '^Xcode 27([.]|$)'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
       - name: Test receiver protocol
         run: |
           swiftc Sources/Protocol.swift Tests/ProtocolTests.swift -o "$RUNNER_TEMP/protocol-tests"

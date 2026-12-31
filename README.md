@@ -48,6 +48,8 @@
 
 使用 Xcode 27 的命令行工具构建。首次构建需要联网，脚本会下载 [`Dependencies/libusb.conf`](Dependencies/libusb.conf) 指定的官方源码包，校验 SHA-256 后静态链接到应用。构建也无需 Homebrew。
 
+仅制作 DMG 时需要 Python 3.11 或更高版本及 pip。脚本会校验并临时安装[打包工具](Dependencies/dmgbuild.txt)，打包结束后自动清理。
+
 ```sh
 ./build.sh             # 生成已做本地签名的 build/DJIMicBar.app
 ./build.sh --dmg       # 在 build/ 中生成并校验 DMG

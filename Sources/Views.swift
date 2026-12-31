@@ -149,6 +149,8 @@ struct PopoverView: View {
                     boolRow(icon: "waveform.path.ecg", title: "Clipping Control", current: s.clippingControl) {
                         .txClippingControl($0)
                     }
+                    boolRow(icon: "lightbulb", title: "Mic LEDs", current: s.micLedOn) { .micLed($0) }
+                        .help("Controls the indicator lights on all linked microphones.")
                 }
             }
             if let rx = state.rx, state.link == .connected {
@@ -197,7 +199,7 @@ struct PopoverView: View {
     private var tiles: some View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(state.transmitters, id: \.slot) { tx in
-                BatteryTile(icon: .mic(tx.miniModel),
+                BatteryTile(icon: .mic(tx.miniModel, ledOn: state.txSettings?.micLedOn == true),
                             title: state.transmitters.count > 1 ? "Mic \(tx.slot)" : "Mic",
                             fraction: Battery.fraction(tx.batteryLevel),
                             value: tx.charging == true ? "Charging" : Battery.word(tx.batteryLevel),
@@ -207,7 +209,7 @@ struct PopoverView: View {
                     .frame(maxWidth: .infinity)
             }
             if state.transmitters.isEmpty {
-                BatteryTile(icon: .mic(nil), title: "Mic", fraction: nil, value: "Not linked",
+                BatteryTile(icon: .mic(nil, ledOn: false), title: "Mic", fraction: nil, value: "Not linked",
                             color: .secondary, charging: false, dimmed: true)
                     .frame(maxWidth: .infinity)
             }
@@ -260,7 +262,7 @@ struct PopoverView: View {
         let key = make(false).key
         let value: Bool? = {
             switch store.pendingChange(key) {
-            case .lowCut(let v)?, .txClippingControl(let v)?, .stereo(let v)?, .safetyTrack(let v)?: return v
+            case .lowCut(let v)?, .txClippingControl(let v)?, .micLed(let v)?, .stereo(let v)?, .safetyTrack(let v)?: return v
             default: return current
             }
         }()
@@ -340,7 +342,7 @@ struct PopoverView: View {
 
 struct BatteryTile: View {
     enum Icon {
-        case mic(MicMiniModel?)
+        case mic(MicMiniModel?, ledOn: Bool)
         case system(String)
     }
     var icon: Icon
@@ -366,9 +368,9 @@ struct BatteryTile: View {
                 }
                 Group {
                     switch icon {
-                    case .mic(let model):
+                    case .mic(let model, let ledOn):
                         MicMiniGlyph(style: dimmed ? .outline : .filled, size: 24, model: model,
-                                     ledColor: dimmed ? nil : .green)
+                                     ledColor: ledOn ? .green : nil)
                     case .system(let name):
                         Image(systemName: name).font(.system(size: 18, weight: .medium))
                     }

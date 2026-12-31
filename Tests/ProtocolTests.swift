@@ -19,7 +19,36 @@ enum ProtocolTests {
         return packet(data + tx + mic.utf8)
     }
 
+    static func testMicLEDs() {
+        let on = SettingChange.micLed(true)
+        let off = SettingChange.micLed(false)
+        precondition(SettingChange(arg: "micLed=on") == on && SettingChange(arg: "led=off") == off)
+        precondition(SettingChange(arg: "micLed=invalid") == nil)
+        precondition(on.key == off.key && !on.isRxSetting)
+        for (change, value) in [(on, UInt8(0)), (off, UInt8(2))] {
+            let command = change.encoded!
+            precondition(command.addr == 0xffff && command.cmd == 0x0a && command.val == value)
+        }
+
+        var state = MicState(link: .connected)
+        precondition(!on.isReflected(in: state) && !off.isReflected(in: state))
+        var status = [UInt8](repeating: 0, count: 41 + 32)
+        status[3] = 0x03
+        status[41] = 2
+        status[42] = 2 // Only the second slot is linked.
+        for (flags, current, opposite) in [(UInt8(0x10), on, off), (UInt8(0x12), off, on)] {
+            status[41 + 6] = flags
+            apply(packet: packet(status), to: &state, includeLevels: false)
+            precondition(current.isReflected(in: state) && !opposite.isReflected(in: state))
+            precondition(!current.shouldSend(in: state, pending: nil))
+            precondition(opposite.shouldSend(in: state, pending: nil))
+            precondition(!opposite.shouldSend(in: state, pending: opposite))
+            precondition(current.shouldSend(in: state, pending: opposite))
+        }
+    }
+
     static func main() {
+        testMicLEDs()
         var state = MicState(link: .connected)
         let levels = packet([0, 0, 0, 5, 1, 0, 0, 0, 0, 42])
         precondition(apply(packet: levels, to: &state, includeLevels: false).isEmpty)

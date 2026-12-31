@@ -116,7 +116,7 @@ enum Headless {
     /// Sends one setting change and waits for the receiver to report it.
     static func set(_ arg: String, slot: Int) -> Bool {
         guard let change = SettingChange(arg: arg, slot: slot) else {
-            print("usage: --set lowCut|clippingControl|stereo|safetyTrack=on|off, voiceTone=regular|rich|bright, gain=-12|-6|0|6|12 [--slot N]")
+            print("usage: --set lowCut|clippingControl|micLed|stereo|safetyTrack=on|off, voiceTone=regular|rich|bright, gain=-12|-6|0|6|12 [--slot N]")
             return false
         }
         let s = MicStore.shared
@@ -128,6 +128,10 @@ enum Headless {
         }
         guard s.state.link == .connected, s.state.rx?.name != nil else {
             print("receiver not available (\(s.state.link.rawValue))"); return false
+        }
+        if case .micLed = change, s.state.txSettings?.micLedOn == nil {
+            print("Mic LED status unavailable. Check that a transmitter is linked.")
+            return false
         }
         print("before: \(summary(s.state))")
         if change.isReflected(in: s.state) { print("already set"); return true }
@@ -145,7 +149,7 @@ enum Headless {
     private static func summary(_ st: MicState) -> String {
         func b(_ v: Bool?) -> String { v.map { $0 ? "on" : "off" } ?? "?" }
         let tones = st.transmitters.map { "tone\($0.slot)=\(VoiceTone(tx: $0)?.rawValue ?? "?")" }.joined(separator: " ")
-        return "lowCut=\(b(st.txSettings?.lowCut)) clipping=\(b(st.txSettings?.clippingControl)) \(tones) "
+        return "lowCut=\(b(st.txSettings?.lowCut)) clipping=\(b(st.txSettings?.clippingControl)) micLed=\(b(st.txSettings?.micLedOn)) \(tones) "
             + "stereo=\(b(st.rx?.stereo)) gain=\(st.rx?.gain.map(String.init) ?? "?") safetyTrack=\(b(st.rx?.safetyTrack))"
     }
 

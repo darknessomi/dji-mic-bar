@@ -76,7 +76,7 @@ final class MicStore: ObservableObject {
     /// value in its next status packet.
     func apply(_ change: SettingChange) {
         guard state.link == .connected, change.encoded != nil else { return }
-        if change.isReflected(in: state) { return }
+        guard change.shouldSend(in: state, pending: pendingChange(change.key)) else { return }
         pending[change.key] = (change, Date().addingTimeInterval(3))
         reader.send([change])
     }

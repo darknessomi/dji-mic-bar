@@ -21,9 +21,9 @@ It shows:
   [dark mode](docs/screenshots/panel-mixed-mics-dark.png).
 - **What's connected**: mic(s) linked to the receiver, receiver on USB, charging case on USB
 - **Live input level** per mic
-- **Settings you can change from the panel**: low cut, voice tone, clipping control (mic);
-  mono/stereo, output gain, safety track (receiver). Noise cancellation is shown but read-only: on a
-  Mic Mini 2 kit the receiver doesn't accept it, so use the button on the mic.
+- **Settings you can change from the panel** include low cut, voice tone, clipping control,
+  mono/stereo, output gain and safety track. **Mic LEDs** switches the indicator lights on all
+  linked transmitters together. Use the button on the mic to change noise cancellation.
 
 The app talks to the receiver's vendor USB interface (libusb, statically linked) using the same
 commands as dji-mic-mo. It does not change the USB configuration or touch the audio interface, so
@@ -62,6 +62,7 @@ swift tools/make-icon.swift Resources/AppIcon.icns docs/icon.png
 BIN=build/DJIMicBar.app/Contents/MacOS/DJIMicBar
 $BIN --dump                  # read the receiver for 5 s, print parsed state as JSON
 $BIN --log                   # print a timestamped line on every state change (until Ctrl-C)
+$BIN --set micLed=off        # turn off all linked transmitter LEDs (micLed=on to restore)
 $BIN --set lowCut=off        # change one setting and wait for the receiver to confirm it
                              # keys: lowCut, clippingControl, voiceTone (regular|rich|bright,
                              # --slot N for mic N), stereo, gain (-12|-6|0|6|12), safetyTrack

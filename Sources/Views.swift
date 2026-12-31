@@ -538,7 +538,7 @@ private struct InputSwitchRow: View {
             SettingSwitch(title: title, isOn: enabled, drawsStaticSwitch: previewInput != nil)
                 .accessibilityHint(Text(detail))
         }
-        .help("Switch away from DJI when all mics are offline or charging. Switch back when a mic is ready unless you changed the input.")
+        .help("Switch away from DJI when all mics are offline or charging. Select DJI when the first mic comes back online, regardless of the current input.")
     }
 }
 

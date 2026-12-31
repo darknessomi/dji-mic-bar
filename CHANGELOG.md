@@ -10,7 +10,7 @@
 
 - **关机或入盒**。所有发射器都离线或正在充电时，应用会等待 2 秒。如果系统默认输入仍是 DJI，就切换到备用麦克风。只要还有一支发射器可用，就不会切换。
 - **选择备用麦克风**。优先使用 Mac 内置麦克风。合盖或内置麦克风不可用时，查找其他已连接的实体麦克风。如果没有可用设备，保留当前输入并在面板提示。
-- **重新连接**。任一发射器恢复可用后，应用会自动切回 DJI。期间手动更换输入或关闭开关，就会保留你的选择。应用不保存输入历史。
+- **开机或出盒**。第一支发射器恢复可用时，无论之前选了哪个输入，应用都会将 DJI 设为系统默认麦克风。随后手动更换输入仍然有效，直到所有发射器再次离线并重新连接。应用不保存输入历史。
 
 ### [1.0](https://github.com/darknessomi/dji-mic-bar/releases/tag/v1.0) · 2026-12-31
 
@@ -30,7 +30,7 @@
 
 - **Power off or dock the mics.** If all transmitters are disconnected or charging for two seconds and DJI is still the default input, the app switches to a backup mic. One available transmitter is enough to keep DJI selected.
 - **Choose a backup automatically.** The app prefers the Mac's built-in mic. If the lid is closed or the built-in mic is unavailable, it looks for another connected hardware mic. If none is available, the panel lets you know and the input stays unchanged.
-- **Reconnect.** The app switches back to DJI when any transmitter is ready again, unless you changed the input or turned off the switch in the meantime. The app saves no input history.
+- **Power on or undock a mic.** When the first transmitter becomes available again, the app selects DJI regardless of the previous input. You can still change the input manually while a transmitter is online. The app saves no input history.
 
 ### [1.0](https://github.com/darknessomi/dji-mic-bar/releases/tag/v1.0) · 2026-12-31
 

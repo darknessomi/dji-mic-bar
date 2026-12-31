@@ -55,10 +55,12 @@ to choose **System Settings → Privacy & Security → Open Anyway**.
   by default. Turn it on to see the macOS default mic under **Current input**.
   When all transmitters have been disconnected or charging
   for two seconds, the app switches to a backup mic if DJI is still the macOS default input.
-  It switches back when any transmitter is available again, unless you changed the input
-  or turned the feature off in the meantime.
 
-The app prefers the Mac's built-in mic. If the lid is closed or the Mac has no built-in
+When the first transmitter comes online after all were unavailable, the app selects DJI
+regardless of the previous input. You can then select another microphone. The app respects
+that choice as long as at least one transmitter stays available.
+
+For backup, the app prefers the Mac's built-in mic. If the lid is closed or the Mac has no built-in
 mic, it looks for another connected hardware microphone. If none is available, the panel
 says so and the default stays unchanged.
 

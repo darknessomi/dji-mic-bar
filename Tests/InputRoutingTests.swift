@@ -34,7 +34,7 @@ enum InputRoutingTests {
         precondition(route.update(micAvailable: false, audio: snapshot(nil), now: 4) == .idle)
         precondition(route.update(micAvailable: false, audio: snapshot(wired), now: 5) == .idle)
         precondition(route.update(micAvailable: false, audio: snapshot(dji), now: 5.5) == .idle)
-        precondition(route.update(micAvailable: true, audio: snapshot(wired), now: 6) == .idle)
+        precondition(route.update(micAvailable: true, audio: snapshot(wired), now: 6) == .select(dji.uid))
 
         let audio = snapshot(dji)
         precondition(route.update(micAvailable: nil, audio: audio, now: 7) == .idle)
@@ -70,22 +70,63 @@ enum InputRoutingTests {
         precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 5.5) == .failed)
     }
 
-    static func testCancellation() {
+    static func testPowerOnPrefersDJIOnce() {
+        for input in [mac, wired, virtual, nil] {
+            var route = InputRouting()
+            // Launching with an already linked mic should not override an existing selection.
+            precondition(route.update(micAvailable: true, audio: snapshot(input), now: 0) == .idle)
+            precondition(route.update(micAvailable: false, audio: snapshot(input), now: 1) == .idle)
+            // The receiver can report a link before it knows the charging state.
+            precondition(route.update(micAvailable: nil, audio: snapshot(input), now: 2) == .idle)
+            precondition(route.update(micAvailable: true, audio: snapshot(input), now: 3) == .select(dji.uid))
+            precondition(route.update(micAvailable: true, audio: snapshot(dji), now: 4) == .idle)
+            precondition(route.update(micAvailable: true, audio: snapshot(wired), now: 5) == .idle)
+            precondition(route.update(micAvailable: nil, audio: snapshot(wired), now: 6) == .idle)
+            precondition(route.update(micAvailable: true, audio: snapshot(wired), now: 7) == .idle)
+            precondition(route.update(micAvailable: false, audio: snapshot(wired), now: 8) == .idle)
+            precondition(route.update(micAvailable: true, audio: snapshot(wired), now: 9) == .select(dji.uid))
+        }
+    }
+
+    static func testReceiverDiscoveryAtPowerOn() {
+        let missing = snapshot(mac, inputs: [mac])
+        let other = AudioInput(uid: "rx2", name: dji.name, kind: .receiver)
+        let multiple = snapshot(mac, inputs: [mac, dji, other])
+        var route = InputRouting()
+        precondition(route.update(micAvailable: false, audio: missing, now: 0) == .idle)
+        precondition(route.update(micAvailable: true, audio: missing, now: 1) == .wait(2))
+        precondition(route.update(micAvailable: true, audio: missing, now: 2) == .wait(1))
+        precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 2.5) == .select(dji.uid))
+
+        // A late arrival or two receivers cannot trigger a surprise switch.
+        route = InputRouting()
+        precondition(route.update(micAvailable: false, audio: missing, now: 0) == .idle)
+        precondition(route.update(micAvailable: true, audio: missing, now: 1) == .wait(2))
+        precondition(route.update(micAvailable: true, audio: missing, now: 3) == .idle)
+        precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 4) == .idle)
+        precondition(route.update(micAvailable: false, audio: multiple, now: 5) == .idle)
+        precondition(route.update(micAvailable: true, audio: multiple, now: 6) == .idle)
+        precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 7) == .idle)
+    }
+
+    static func testPowerOnAfterFallback() {
         var route = pendingBackup()
         precondition(route.update(micAvailable: false, audio: snapshot(dji), now: 4) == .failed)
         precondition(route.update(micAvailable: false, audio: snapshot(dji), now: 5) == .idle)
-        precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 6) == .idle)
+        precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 6) == .select(dji.uid))
 
         route = pendingBackup()
         route.cancelRequest()
-        precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 3) == .idle)
+        precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 3) == .select(dji.uid))
 
         route = pendingBackup()
         precondition(route.update(micAvailable: false, audio: snapshot(mac), now: 3) == .usingBackup(mac.name))
         var restarted = InputRouting()
         precondition(restarted.update(micAvailable: true, audio: snapshot(mac), now: 4) == .idle)
         precondition(route.update(micAvailable: false, audio: snapshot(wired), now: 4) == .idle)
-        precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 5) == .idle)
+        precondition(route.update(micAvailable: true, audio: snapshot(wired), now: 5) == .select(dji.uid))
+        precondition(route.update(micAvailable: true, audio: snapshot(dji), now: 6) == .idle)
+        precondition(route.update(micAvailable: true, audio: snapshot(mac), now: 7) == .idle)
     }
 
     static func testLidChange() {
@@ -100,7 +141,9 @@ enum InputRoutingTests {
         testBackupOrder()
         testConditions()
         testRestore()
-        testCancellation()
+        testPowerOnPrefersDJIOnce()
+        testReceiverDiscoveryAtPowerOn()
+        testPowerOnAfterFallback()
         testLidChange()
     }
 }

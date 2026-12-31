@@ -63,7 +63,7 @@ to recording apps. The receiver usually confirms changes within a second.
 
 ## Build from source
 
-Install the Xcode 26 Command Line Tools or later. The build script downloads the libusb source pinned in
+Use the Xcode 27 Command Line Tools. The build script downloads the libusb source pinned in
 [`Dependencies/libusb.conf`](Dependencies/libusb.conf), checks its SHA-256 digest and links it
 statically. The first build needs an internet connection.
 

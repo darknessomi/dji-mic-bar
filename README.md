@@ -46,7 +46,7 @@
 
 ## 从源码构建
 
-安装 Xcode 26 或更高版本的命令行工具。首次构建需要联网，脚本会下载 [`Dependencies/libusb.conf`](Dependencies/libusb.conf) 指定的官方源码包，校验 SHA-256 后静态链接到应用。构建也无需 Homebrew。
+使用 Xcode 27 的命令行工具构建。首次构建需要联网，脚本会下载 [`Dependencies/libusb.conf`](Dependencies/libusb.conf) 指定的官方源码包，校验 SHA-256 后静态链接到应用。构建也无需 Homebrew。
 
 ```sh
 ./build.sh             # 生成已做本地签名的 build/DJIMicBar.app

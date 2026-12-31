@@ -7,24 +7,20 @@ on:
     branches: [main]
     paths: ['Dependencies/libusb.conf']
   workflow_dispatch:
-    inputs:
-      runner:
-        description: Apple silicon runner
-        type: choice
-        default: macos-26
-        options: [macos-26, xcode-27]
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner == 'xcode-27' && 'xcode-27' || 'macos-26' }}
+    runs-on: xcode-27
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Verify Xcode 27
+        run: xcodebuild -version | grep -E '^Xcode 27([.]|$)'
       - name: Test receiver protocol
         run: |
           swiftc Sources/Protocol.swift Tests/ProtocolTests.swift -o "$RUNNER_TEMP/protocol-tests"

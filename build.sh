@@ -1,25 +1,70 @@
 #!/bin/sh
-# Builds DJIMicBar.app with libusb statically linked (needs: brew install libusb).
-#   ./build.sh             build only
-#   ./build.sh --install   build, replace the copy in /Applications and start it
-set -e
+# Build a self-contained Apple silicon app with the Xcode command line tools.
+set -eu
 case "${1:-}" in
-  ""|--install) ;;
-  *) echo "usage: $0 [--install]" >&2; exit 2 ;;
+  ""|--install|--dmg) ;;
+  *) echo "usage: $0 [--install|--dmg]" >&2; exit 2 ;;
 esac
 cd "$(dirname "$0")"
+MIN_OS=$(plutil -extract LSMinimumSystemVersion raw Info.plist)
+VERSION=$(plutil -extract CFBundleShortVersionString raw Info.plist)
+BUILD=$(plutil -extract CFBundleVersion raw Info.plist)
+export MACOSX_DEPLOYMENT_TARGET="$MIN_OS"
+mkdir -p build/deps
+WORK=$(mktemp -d build/package.XXXXXX)
+trap 'rm -rf "$WORK"' EXIT
+
+# Build libusb for the same deployment target instead of linking a host-specific bottle.
+. ./Dependencies/libusb.conf
+ARCHIVE="build/deps/${LIBUSB_URL##*/}"
+if [ ! -f "$ARCHIVE" ]; then
+  curl -fLsS --retry 3 -o "$WORK/download" "$LIBUSB_URL"
+  echo "$LIBUSB_SHA256  $WORK/download" | shasum -a 256 -c -
+  mv "$WORK/download" "$ARCHIVE"
+else
+  echo "$LIBUSB_SHA256  $ARCHIVE" | shasum -a 256 -c -
+fi
+tar -xjf "$ARCHIVE" -C "$WORK"
+USB="$WORK/libusb-${LIBUSB_TAG#v}"
+(
+  cd "$USB"
+  # Use libusb's macOS configuration and Darwin backend.
+  clang -O2 -std=gnu11 -arch arm64 -I Xcode -I libusb -c \
+    libusb/*.c libusb/os/*_posix.c libusb/os/darwin_usb.c
+)
+
 APP=build/DJIMicBar.app
-rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-BREW=$(brew --prefix)
-swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-macos26.0 \
-  -import-objc-header Sources/Bridge.h -I "$BREW/include/libusb-1.0" \
-  Sources/*.swift "$BREW/lib/libusb-1.0.a" \
-  -framework IOKit -framework CoreFoundation -framework Security -lobjc \
-  -o "$APP/Contents/MacOS/DJIMicBar"
-cp Info.plist "$APP/Contents/Info.plist"
-cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+swiftc -O -whole-module-optimization -swift-version 5 -parse-as-library \
+  -target "arm64-apple-macos$MIN_OS" -import-objc-header Sources/Bridge.h -I "$USB/libusb" \
+  Sources/*.swift "$USB"/*.o -framework IOKit -framework CoreFoundation -framework Security \
+  -o "$WORK/DJIMicBar"
+CONTENTS="$APP/Contents"
+LICENSES="$CONTENTS/Resources/Licenses"
+rm -rf "$APP"
+mkdir -p "$CONTENTS/MacOS" "$LICENSES"
+mv "$WORK/DJIMicBar" "$CONTENTS/MacOS/"
+cp Info.plist "$CONTENTS/"
+cp -R Resources/AppIcon.icns Resources/*.lproj "$CONTENTS/Resources/"
+cp LICENSE THIRD_PARTY_LICENSE-dji-mic-mo.md "$LICENSES/"
+cp "$USB/COPYING" "$LICENSES/libusb-LGPL-2.1.txt"
+# Include the exact sources needed to rebuild and relink the static library.
+COPYFILE_DISABLE=1 tar -czf "$LICENSES/Source.tar.gz" build.sh Info.plist LICENSE \
+  THIRD_PARTY_LICENSE-dji-mic-mo.md Sources/*.swift Sources/Bridge.h Resources/AppIcon.icns \
+  Resources/*.lproj/Localizable.strings docs/Install.txt Dependencies/libusb.conf "$ARCHIVE"
 codesign --force --sign - "$APP"
-echo "built $APP"
+codesign --verify --strict "$APP"
+echo "built $APP ($VERSION, build $BUILD)"
+
+if [ "${1:-}" = --dmg ]; then
+  DMG="build/DJIMicBar-$VERSION-build$BUILD.dmg"
+  mkdir "$WORK/disk"
+  ditto "$APP" "$WORK/disk/DJI Mic Bar.app"
+  ln -s /Applications "$WORK/disk/Applications"
+  cp docs/Install.txt "$WORK/disk/Install - 安装.txt"
+  hdiutil create -ov -fs HFS+ -format UDZO -volname "DJI Mic Bar" -srcfolder "$WORK/disk" "$DMG"
+  hdiutil verify "$DMG"
+  shasum -a 256 "$DMG"
+fi
 
 if [ "${1:-}" = --install ]; then
   DEST="/Applications/DJI Mic Bar.app"

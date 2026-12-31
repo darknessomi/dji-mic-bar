@@ -29,6 +29,7 @@ final class MicStore: ObservableObject {
 
     let levels = LevelStore()
     private let reader = MicReader()
+    private var renderedGlyph: MenuBarGlyph?
     private var timer: Timer?
     private var started = false
 
@@ -121,12 +122,14 @@ final class MicStore: ObservableObject {
         let glyph = MenuBarGlyph(linked: !state.transmitters.isEmpty,
                                  connected: state.link == .connected,
                                  tx: primaryTransmitter)
+        guard glyph != renderedGlyph else { return }
         let r = ImageRenderer(content: glyph)
         r.scale = 2
         if let cg = r.cgImage {
             let img = NSImage(cgImage: cg, size: NSSize(width: CGFloat(cg.width) / 2, height: CGFloat(cg.height) / 2))
             img.isTemplate = true
             menuBarImage = img
+            renderedGlyph = glyph
         }
     }
 }
@@ -138,7 +141,7 @@ enum Battery {
         var parts: [String] = []
         if let name = tx.name, !name.isEmpty { parts.append(name) }
         if let level = tx.batteryLevel, (1...7).contains(level) {
-            parts.append("Battery step \(8 - level) of 7")
+            parts.append(String(localized: "Battery step \(8 - level) of 7"))
         }
         return parts.joined(separator: " · ")
     }
@@ -151,13 +154,13 @@ enum Battery {
 
     static func word(_ level: Int?) -> String {
         switch level {
-        case 1: "Full"
-        case 2: "High"
-        case 3: "Good"
-        case 4: "Half"
-        case 5: "Fair"
-        case 6: "Low"
-        case 7: "Very Low"
+        case 1: String(localized: "Full")
+        case 2: String(localized: "High")
+        case 3: String(localized: "Good")
+        case 4: String(localized: "Half")
+        case 5: String(localized: "Fair")
+        case 6: String(localized: "Low")
+        case 7: String(localized: "Very Low")
         default: "—"
         }
     }

@@ -1,0 +1,28 @@
+name: Check libusb updates
+
+on:
+  schedule:
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  renovate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check libusb with Renovate
+        env:
+          RENOVATE_TOKEN: ${{ github.token }}
+        run: |
+          docker run --rm \
+            -e RENOVATE_TOKEN \
+            -e RENOVATE_REPOSITORIES="$GITHUB_REPOSITORY" \
+            -e RENOVATE_USERNAME='github-actions[bot]' \
+            -e RENOVATE_GIT_AUTHOR='github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>' \
+            -e RENOVATE_ONBOARDING=false \
+            ghcr.io/renovatebot/renovate:45.60.3@sha256:e25b16f5d55efcc8b6f7e03a23683026e1c2b5a3575bebb98d6e4d412724e344

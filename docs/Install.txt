@@ -1,0 +1,24 @@
+DJI Mic Bar · macOS 26+ · Apple silicon
+
+1. Quit any previous copy. Drag DJI Mic Bar to Applications.
+2. If you trust the download, sign the installed copy locally in Terminal.
+
+   codesign --force --sign - "/Applications/DJI Mic Bar.app"
+
+3. Open DJI Mic Bar from Applications. Look for the mic icon in the menu bar.
+   If macOS blocks this unnotarized app, use System Settings → Privacy & Security
+   → Open Anyway after the first launch attempt.
+
+1. 如已在运行，请先退出。将 DJI Mic Bar 拖到「应用程序」文件夹。
+2. 确认下载来源可信后，在「终端」中为安装好的应用签名。
+
+   codesign --force --sign - "/Applications/DJI Mic Bar.app"
+
+3. 从「应用程序」打开 DJI Mic Bar，点击菜单栏的麦克风图标。
+   本应用未经 Apple 公证。如果首次打开受阻，可在「系统设置」→「隐私与安全性」
+   中选择「仍要打开」。
+
+Includes libusb under LGPL 2.1 or later. For licenses and source, choose
+Show Package Contents → Contents/Resources/Licenses in Finder.
+本应用包含 libusb（LGPL 2.1 或更高版本）。在访达中选择「显示包内容」，
+前往 Contents/Resources/Licenses 查看许可和源码。

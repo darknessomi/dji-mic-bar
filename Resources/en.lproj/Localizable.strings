@@ -1,0 +1,64 @@
+/* Connection status */
+"Receiver · %@" = "Receiver · %@";
+"Only the charging case is on USB" = "Only the charging case is on USB";
+"Receiver not connected" = "Receiver not connected";
+"Receiver busy — close other DJI Mic tools (e.g. the web app in Chrome)" = "Receiver busy — close other DJI Mic tools (e.g. the web app in Chrome)";
+"Connected · mic not linked (off or in case)" = "Connected · mic not linked (off or in case)";
+"Connected · 1 mic linked" = "Connected · 1 mic linked";
+"Connected · %lld mics linked" = "Connected · %lld mics linked";
+
+/* Devices and battery */
+"Mic" = "Mic";
+"Mic %lld" = "Mic %lld";
+"Receiver" = "Receiver";
+"Case" = "Case";
+"Not linked" = "Not linked";
+"Unplugged" = "Unplugged";
+"Busy" = "Busy";
+"Charging" = "Charging";
+"Battery step %lld of 7" = "Battery step %lld of 7";
+"Full" = "Full";
+"High" = "High";
+"Good" = "Good";
+"Half" = "Half";
+"Fair" = "Fair";
+"Low" = "Low";
+"Very Low" = "Very Low";
+
+/* Microphone settings */
+"Input level" = "Input level";
+"Mic %lld input" = "Mic %lld input";
+"Microphone" = "Microphone";
+"Noise Cancellation" = "Noise Cancellation";
+"Set noise cancellation with the button on the mic." = "Set noise cancellation with the button on the mic.";
+"On" = "On";
+"Off" = "Off";
+"Strong" = "Strong";
+"Basic" = "Basic";
+"Low Cut" = "Low Cut";
+"Voice Tone" = "Voice Tone";
+"Voice Tone (Mic %lld)" = "Voice Tone (Mic %lld)";
+"Regular" = "Regular";
+"Rich" = "Rich";
+"Bright" = "Bright";
+"Clipping Control" = "Clipping Control";
+"Mic LEDs" = "Mic LEDs";
+"Controls the indicator lights on all linked microphones." = "Controls the indicator lights on all linked microphones.";
+
+/* Receiver settings */
+"Channel" = "Channel";
+"Stereo" = "Stereo";
+"Mono" = "Mono";
+"Output Gain" = "Output Gain";
+"Safety Track" = "Safety Track";
+
+/* Footer */
+"Firmware %@" = "Firmware %@";
+"Open at Login" = "Open at Login";
+"Quit" = "Quit";
+
+/* Menu bar examples */
+"Mic linked" = "Mic linked";
+"Low battery" = "Low battery";
+"Mic not linked" = "Mic not linked";
+"No receiver" = "No receiver";

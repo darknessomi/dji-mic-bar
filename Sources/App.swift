@@ -234,12 +234,12 @@ enum Headless {
         }
         // Menu bar states, drawn on a light and a dark bar.
         let states: [(String, MenuBarGlyph)] = [
-            ("Mic linked", MenuBarGlyph(linked: true, connected: true, tx: tx(1, 1))),
-            ("Low battery", MenuBarGlyph(linked: true, connected: true, tx: tx(1, 6))),
-            ("Charging", MenuBarGlyph(linked: true, connected: true,
-                                      tx: TxInfo(slot: 1, batteryLevel: 4, charging: true))),
-            ("Mic not linked", MenuBarGlyph(linked: false, connected: true, tx: nil)),
-            ("No receiver", MenuBarGlyph(linked: false, connected: false, tx: nil)),
+            (String(localized: "Mic linked"), MenuBarGlyph(linked: true, connected: true, tx: tx(1, 1))),
+            (String(localized: "Low battery"), MenuBarGlyph(linked: true, connected: true, tx: tx(1, 6))),
+            (String(localized: "Charging"), MenuBarGlyph(linked: true, connected: true,
+                                                       tx: TxInfo(slot: 1, batteryLevel: 4, charging: true))),
+            (String(localized: "Mic not linked"), MenuBarGlyph(linked: false, connected: true, tx: nil)),
+            (String(localized: "No receiver"), MenuBarGlyph(linked: false, connected: false, tx: nil)),
         ]
         let strip = VStack(spacing: 0) {
             ForEach([ColorScheme.light, .dark], id: \.self) { scheme in

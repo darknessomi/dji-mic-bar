@@ -3,16 +3,24 @@ import ServiceManagement
 
 // MARK: - Menu bar glyph (rendered to a template image)
 
-struct MenuBarGlyph: View {
-    var linked: Bool
-    var connected: Bool
-    var tx: TxInfo?
+struct MenuBarGlyph: View, Equatable {
+    let linked: Bool
+    let connected: Bool
+    let batteryLevel: Int?
+    let charging: Bool
+
+    init(linked: Bool, connected: Bool, tx: TxInfo?) {
+        self.linked = linked
+        self.connected = connected
+        self.batteryLevel = tx?.batteryLevel
+        self.charging = tx?.charging == true
+    }
 
     var body: some View {
         HStack(spacing: 4) {
             MicMiniGlyph(style: linked ? .filled : (connected ? .outline : .slashed), size: 15)
-            if let tx, let f = Battery.fraction(tx.batteryLevel) {
-                BatteryGlyph(fraction: f, charging: tx.charging == true)
+            if let f = Battery.fraction(batteryLevel) {
+                BatteryGlyph(fraction: f, charging: charging)
             }
         }
         .foregroundStyle(.black)
@@ -51,7 +59,7 @@ struct MicMiniGlyph: View {
             let inset = s * 0.085
             let face = Path(roundedRect: r.insetBy(dx: inset, dy: inset), cornerRadius: corner - inset * 0.7, style: .continuous)
 
-            let mark = ctx.resolve(Text("dji")
+            let mark = ctx.resolve(Text(verbatim: "dji")
                 .font(.system(size: s * 0.42, weight: .heavy, design: .default))
                 .italic()
                 .kerning(-s * 0.025)
@@ -118,6 +126,16 @@ struct BatteryGlyph: View {
 
 // MARK: - Popover
 
+private extension VoiceTone {
+    var title: String {
+        switch self {
+        case .regular: String(localized: "Regular")
+        case .rich: String(localized: "Rich")
+        case .bright: String(localized: "Bright")
+        }
+    }
+}
+
 struct PopoverView: View {
     @ObservedObject var store: MicStore
     var showsFooterControls = true
@@ -183,7 +201,7 @@ struct PopoverView: View {
         }
     }
 
-    private var statusLine: String {
+    private var statusLine: LocalizedStringKey {
         switch state.link {
         case .searching:
             return store.caseConnected ? "Only the charging case is on USB" : "Receiver not connected"
@@ -202,25 +220,26 @@ struct PopoverView: View {
                 BatteryTile(icon: .mic(tx.miniModel, ledOn: state.txSettings?.micLedOn == true),
                             title: state.transmitters.count > 1 ? "Mic \(tx.slot)" : "Mic",
                             fraction: Battery.fraction(tx.batteryLevel),
-                            value: tx.charging == true ? "Charging" : Battery.word(tx.batteryLevel),
+                            value: tx.charging == true ? String(localized: "Charging") : Battery.word(tx.batteryLevel),
                             color: Battery.color(tx.batteryLevel, charging: tx.charging == true),
                             charging: tx.charging == true,
                             help: Battery.help(for: tx))
                     .frame(maxWidth: .infinity)
             }
             if state.transmitters.isEmpty {
-                BatteryTile(icon: .mic(nil, ledOn: false), title: "Mic", fraction: nil, value: "Not linked",
+                BatteryTile(icon: .mic(nil, ledOn: false), title: "Mic", fraction: nil, value: String(localized: "Not linked"),
                             color: .secondary, charging: false, dimmed: true)
                     .frame(maxWidth: .infinity)
             }
             BatteryTile(icon: .system("antenna.radiowaves.left.and.right"), title: "Receiver",
                         fraction: Battery.fraction(state.rx?.batteryLevel),
-                        value: state.link == .searching ? "Unplugged" : (state.link == .busy ? "Busy" : "USB"),
+                        value: state.link == .searching ? String(localized: "Unplugged")
+                            : (state.link == .busy ? String(localized: "Busy") : "USB"),
                         color: .green, charging: false, ring: state.link == .connected,
                         dimmed: state.link == .searching, help: state.rx?.name)
                 .frame(maxWidth: .infinity)
             BatteryTile(icon: .system("shippingbox.fill"), title: "Case", fraction: nil,
-                        value: store.caseConnected ? "USB" : "Unplugged",
+                        value: store.caseConnected ? "USB" : String(localized: "Unplugged"),
                         color: .green, charging: false, ring: store.caseConnected,
                         dimmed: !store.caseConnected)
                 .frame(maxWidth: .infinity)
@@ -257,7 +276,7 @@ struct PopoverView: View {
     private var editable: Bool { showsSettingControls && state.link == .connected }
 
     @ViewBuilder
-    private func boolRow(icon: String, title: String, current: Bool?,
+    private func boolRow(icon: String, title: LocalizedStringKey, current: Bool?,
                          make: @escaping (Bool) -> SettingChange) -> some View {
         let key = make(false).key
         let value: Bool? = {
@@ -284,15 +303,15 @@ struct PopoverView: View {
     private func toneRow(_ tx: TxInfo) -> some View {
         var tone = VoiceTone(tx: tx) ?? .regular
         if case .voiceTone(_, let t)? = store.pendingChange("voiceTone\(tx.slot)") { tone = t }
-        let title = state.transmitters.count > 1 ? "Voice Tone (Mic \(tx.slot))" : "Voice Tone"
-        return SettingRow(icon: "person.wave.2", title: title, value: tone.rawValue, on: tone != .regular) {
+        let title: LocalizedStringKey = state.transmitters.count > 1 ? "Voice Tone (Mic \(tx.slot))" : "Voice Tone"
+        return SettingRow(icon: "person.wave.2", title: title, value: tone.title, on: tone != .regular) {
             if editable {
                 Picker(title, selection: Binding(get: { tone }, set: { store.apply(.voiceTone(slot: tx.slot, $0)) })) {
-                    ForEach(VoiceTone.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(VoiceTone.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.menu).labelsHidden().fixedSize().controlSize(.small)
             } else {
-                SettingValue(tone.rawValue)
+                SettingValue(tone.title)
             }
         }
     }
@@ -300,7 +319,8 @@ struct PopoverView: View {
     private func channelRow(_ rx: RxInfo) -> some View {
         var stereo = rx.stereo == true
         if case .stereo(let v)? = store.pendingChange("stereo") { stereo = v }
-        return SettingRow(icon: "speaker.wave.2", title: "Channel", value: stereo ? "Stereo" : "Mono", on: true) {
+        let channel = stereo ? String(localized: "Stereo") : String(localized: "Mono")
+        return SettingRow(icon: "speaker.wave.2", title: "Channel", value: channel, on: true) {
             if editable && rx.stereo != nil {
                 Picker("Channel", selection: Binding(get: { stereo }, set: { store.apply(.stereo($0)) })) {
                     Text("Mono").tag(false)
@@ -308,7 +328,7 @@ struct PopoverView: View {
                 }
                 .pickerStyle(.menu).labelsHidden().fixedSize().controlSize(.small)
             } else {
-                SettingValue(stereo ? "Stereo" : "Mono")
+                SettingValue(channel)
             }
         }
     }
@@ -330,11 +350,15 @@ struct PopoverView: View {
         }
     }
 
-    private func onOff(_ b: Bool?) -> String { b == nil ? "—" : (b! ? "On" : "Off") }
+    private func onOff(_ b: Bool?) -> String {
+        guard let b else { return "—" }
+        return b ? String(localized: "On") : String(localized: "Off")
+    }
     private func noiseValue(_ s: TxSettings) -> String {
-        guard let nc = s.noiseCancellation else { return "—" }
-        if !nc { return "Off" }
-        return s.noiseCancellationStrong == true ? "Strong" : "On"
+        guard s.noiseCancellation == true, let strong = s.noiseCancellationStrong else {
+            return onOff(s.noiseCancellation)
+        }
+        return strong ? String(localized: "Strong") : String(localized: "Basic")
     }
 }
 
@@ -346,7 +370,7 @@ struct BatteryTile: View {
         case system(String)
     }
     var icon: Icon
-    var title: String
+    var title: LocalizedStringKey
     var fraction: Double?
     var value: String
     var color: Color
@@ -400,7 +424,7 @@ struct BatteryTile: View {
 }
 
 struct InputMeter: View {
-    var title: String
+    var title: LocalizedStringKey
     var slot: Int
     @ObservedObject var levels: LevelStore
 
@@ -428,7 +452,7 @@ struct InputMeter: View {
 }
 
 struct SectionCard<Content: View>: View {
-    var title: String
+    var title: LocalizedStringKey
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -444,12 +468,12 @@ struct SectionCard<Content: View>: View {
 
 struct SettingRow<Control: View>: View {
     var icon: String
-    var title: String
+    var title: LocalizedStringKey
     var value: String
     var on: Bool
     var control: Control
 
-    init(icon: String, title: String, value: String, on: Bool, @ViewBuilder control: () -> Control) {
+    init(icon: String, title: LocalizedStringKey, value: String, on: Bool, @ViewBuilder control: () -> Control) {
         self.icon = icon; self.title = title; self.value = value; self.on = on; self.control = control()
     }
 
@@ -472,7 +496,7 @@ struct SettingRow<Control: View>: View {
 }
 
 extension SettingRow where Control == Text {
-    init(icon: String, title: String, value: String, on: Bool) {
+    init(icon: String, title: LocalizedStringKey, value: String, on: Bool) {
         self.init(icon: icon, title: title, value: value, on: on) { SettingValue(value) }
     }
 }

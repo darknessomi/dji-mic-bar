@@ -89,7 +89,7 @@ struct MicState: Equatable, Codable {
             if let name = mic.name, !name.isEmpty, !models.contains(name) { models.append(name) }
         }
         if !models.isEmpty { return models.joined(separator: " + ") }
-        if tx.isEmpty, let name = rx?.name, !name.isEmpty { return "Receiver · \(name)" }
+        if tx.isEmpty, let name = rx?.name, !name.isEmpty { return String(localized: "Receiver · \(name)") }
         return "DJI Mic"
     }
 }

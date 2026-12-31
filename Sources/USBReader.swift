@@ -1,6 +1,7 @@
 import Foundation
 import IOKit
 import IOKit.usb
+import Synchronization
 
 /// Background thread that owns the receiver's vendor bulk interface: streams status and sends
 /// queued setting changes. Never touches the USB configuration (the same device is the live
@@ -9,32 +10,34 @@ final class MicReader {
     var onState: ((MicState) -> Void)?
     var onLevels: (([Int: Int]) -> Void)?
 
-    private let lock = NSLock()
-    private var _levelsEnabled = false
-    var levelsEnabled: Bool {
-        get { lock.withLock { _levelsEnabled } }
-        set { lock.withLock { _levelsEnabled = newValue } }
+    private struct Shared {
+        var levelsEnabled = false
+        var stopped = false
+        var outbox: [SettingChange] = []
     }
-    private var _stopped = false
-    private var stopped: Bool {
-        get { lock.lock(); defer { lock.unlock() }; return _stopped }
-        set { lock.lock(); _stopped = newValue; lock.unlock() }
-    }
+    private let shared = Mutex(Shared())
+    private let stopSignal = DispatchSemaphore(value: 0)
+    private let finished = DispatchSemaphore(value: 0)
     private var thread: Thread?
-    private var finished = DispatchSemaphore(value: 0)
-    private var _outbox: [SettingChange] = []
+
+    var levelsEnabled: Bool {
+        get { shared.withLock { $0.levelsEnabled } }
+        set { shared.withLock { $0.levelsEnabled = newValue } }
+    }
+    private var stopped: Bool { shared.withLock { $0.stopped } }
+    private var hasOutbox: Bool { shared.withLock { !$0.outbox.isEmpty } }
 
     /// Queues setting changes; they are written on the reader thread before the next read.
     func send(_ changes: [SettingChange]) {
-        lock.lock(); _outbox += changes; lock.unlock()
+        shared.withLock { $0.outbox += changes }
     }
 
     private func takeOutbox() -> [SettingChange] {
-        lock.lock(); defer { lock.unlock() }
-        let o = _outbox; _outbox.removeAll(); return o
+        shared.withLock { state in
+            defer { state.outbox.removeAll() }
+            return state.outbox
+        }
     }
-
-    private var hasOutbox: Bool { lock.lock(); defer { lock.unlock() }; return !_outbox.isEmpty }
 
     func start() {
         let t = Thread { [weak self] in self?.run(); self?.finished.signal() }
@@ -46,13 +49,14 @@ final class MicReader {
 
     /// Stops the reader and waits briefly so the interface is released cleanly.
     func stop() {
-        stopped = true
+        shared.withLock { $0.stopped = true }
+        stopSignal.signal()
         _ = finished.wait(timeout: .now() + 1)
     }
 
     private func sleepUnlessStopped(_ seconds: Double) {
-        let end = Date().addingTimeInterval(seconds)
-        while !stopped && Date() < end { usleep(100_000) }
+        // Wake immediately on stop without polling while the receiver is absent or busy.
+        _ = stopSignal.wait(timeout: .now() + seconds)
     }
 
     private func run() {
@@ -161,7 +165,7 @@ final class MicReader {
     private func findReceiver(_ ctx: OpaquePointer?) -> (OpaquePointer, Int32, Bool)? {
         var list: UnsafeMutablePointer<OpaquePointer?>?
         let n = libusb_get_device_list(ctx, &list)
-        guard n > 0, let list else { return nil }
+        guard n >= 0, let list else { return nil }
         defer { libusb_free_device_list(list, 1) }
 
         for i in 0..<n {

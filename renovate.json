@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "forkProcessing": "enabled",
+  "enabledManagers": ["custom.regex"],
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dependencies\\/libusb\\.conf$/"],
+      "matchStrings": [
+        "LIBUSB_TAG=(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\r?\\nLIBUSB_SHA256=(?<currentDigest>[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "github-release-attachments",
+      "depNameTemplate": "libusb/libusb",
+      "versioningTemplate": "semver"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+/* Connection status */
+"Receiver · %@" = "接收器 · %@";
+"Only the charging case is on USB" = "仅充电盒通过 USB 连接";
+"Receiver not connected" = "接收器未连接";
+"Receiver busy — close other DJI Mic tools (e.g. the web app in Chrome)" = "接收器正被占用，请关闭其他 DJI Mic 工具（如 Chrome 中的网页版工具）";
+"Connected · mic not linked (off or in case)" = "发射器未连接（可能已关机或放入充电盒）";
+"Connected · 1 mic linked" = "已连接 1 个发射器";
+"Connected · %lld mics linked" = "已连接 %lld 个发射器";
+
+/* Devices and battery */
+"Mic" = "发射器";
+"Mic %lld" = "发射器 %lld";
+"Receiver" = "接收器";
+"Case" = "充电盒";
+"Not linked" = "未连接";
+"Unplugged" = "未接入";
+"Busy" = "占用中";
+"Charging" = "充电中";
+"Battery step %lld of 7" = "电量 %lld/7";
+"Full" = "满电";
+"High" = "充足";
+"Good" = "良好";
+"Half" = "一半";
+"Fair" = "偏低";
+"Low" = "电量低";
+"Very Low" = "即将耗尽";
+
+/* Microphone settings */
+"Input level" = "输入电平";
+"Mic %lld input" = "发射器 %lld 输入电平";
+"Microphone" = "发射器";
+"Noise Cancellation" = "降噪";
+"Set noise cancellation with the button on the mic." = "使用发射器的电源按键开启或关闭降噪。";
+"On" = "开启";
+"Off" = "关闭";
+"Strong" = "强降噪";
+"Basic" = "弱降噪";
+"Low Cut" = "低切";
+"Voice Tone" = "音色预设";
+"Voice Tone (Mic %lld)" = "音色预设（发射器 %lld）";
+"Regular" = "常规";
+"Rich" = "饱满";
+"Bright" = "明亮";
+"Clipping Control" = "自动限幅（防爆音）";
+"Mic LEDs" = "发射器指示灯";
+"Controls the indicator lights on all linked microphones." = "同时控制所有已连接发射器的指示灯。";
+
+/* Receiver settings */
+"Channel" = "声道";
+"Stereo" = "立体声";
+"Mono" = "单声道";
+"Output Gain" = "接收器增益";
+"Safety Track" = "安全音轨";
+
+/* Footer */
+"Firmware %@" = "固件版本 %@";
+"Open at Login" = "登录时打开";
+"Quit" = "退出";
+
+/* Menu bar examples */
+"Mic linked" = "发射器已连接";
+"Low battery" = "电量低";
+"Mic not linked" = "发射器未连接";
+"No receiver" = "接收器未连接";

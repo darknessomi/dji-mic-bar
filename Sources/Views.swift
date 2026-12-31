@@ -128,7 +128,6 @@ struct BatteryGlyph: View {
 
 struct PopoverView: View {
     @ObservedObject var store: MicStore
-    @ObservedObject var levels: LevelStore
     var showsFooterControls = true
     var showsSettingControls = true
     /// Screenshots only: AppKit draws switches as inactive when rendered off-screen.
@@ -143,7 +142,7 @@ struct PopoverView: View {
             if !state.transmitters.isEmpty {
                 ForEach(state.transmitters, id: \.slot) { tx in
                     InputMeter(title: state.transmitters.count > 1 ? "Mic \(tx.slot) input" : "Input level",
-                               level: levels.levels[tx.slot] ?? 0)
+                               slot: tx.slot, levels: store.levels)
                 }
             }
             if let s = state.txSettings {
@@ -402,7 +401,10 @@ struct BatteryTile: View {
 
 struct InputMeter: View {
     var title: String
-    var level: Double
+    var slot: Int
+    @ObservedObject var levels: LevelStore
+
+    private var level: Double { levels.levels[slot] ?? 0 }
 
     var body: some View {
         HStack(spacing: 10) {

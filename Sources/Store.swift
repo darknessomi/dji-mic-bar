@@ -9,7 +9,7 @@ final class LevelStore: ObservableObject {
     func update(_ raw: [Int: Int]) {
         var next = levels
         for (slot, v) in raw { next[slot] = min(1, Double(v) / 100) }
-        levels = next
+        if next != levels { levels = next }
     }
 
     func retain(slots: Set<Int>) {
@@ -34,6 +34,10 @@ final class MicStore: ObservableObject {
 
     init() { renderMenuBarImage() }
 
+    func setLevelsEnabled(_ enabled: Bool) {
+        reader.levelsEnabled = enabled
+    }
+
     func start() {
         guard !started else { return }
         started = true
@@ -41,7 +45,11 @@ final class MicStore: ObservableObject {
             DispatchQueue.main.async { self?.set(state: s) }
         }
         reader.onLevels = { [weak self] l in
-            DispatchQueue.main.async { self?.levels.update(l) }
+            DispatchQueue.main.async {
+                // The panel may have closed while this update was queued.
+                guard let self, self.reader.levelsEnabled else { return }
+                self.levels.update(l)
+            }
         }
         reader.start()
         refreshUSB()

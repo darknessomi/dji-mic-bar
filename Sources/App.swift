@@ -39,11 +39,44 @@ struct DJIMicBarApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            PopoverView(store: store, levels: store.levels)
+            PopoverView(store: store)
+                .background(PanelVisibility(store: store))
         } label: {
             Image(nsImage: store.menuBarImage)
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+/// MenuBarExtra can keep its content alive after dismissal. Track the actual panel window.
+private struct PanelVisibility: NSViewRepresentable {
+    let store: MicStore
+
+    func makeNSView(context: Context) -> Observer {
+        let view = Observer()
+        view.store = store
+        return view
+    }
+
+    func updateNSView(_ nsView: Observer, context: Context) {}
+
+    final class Observer: NSView {
+        weak var store: MicStore?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            let center = NotificationCenter.default
+            let name = NSWindow.didChangeOcclusionStateNotification
+            center.removeObserver(self, name: name, object: nil)
+            if let window {
+                center.addObserver(self, selector: #selector(updateVisibility(_:)), name: name, object: window)
+            }
+            updateVisibility(nil)
+        }
+
+        @objc private func updateVisibility(_ notification: Notification?) {
+            store?.setLevelsEnabled(window?.occlusionState.contains(.visible) == true)
+        }
     }
 }
 
@@ -63,6 +96,7 @@ enum Headless {
 
     private static func collect(seconds: Double) -> MicStore {
         let store = MicStore.shared
+        store.setLevelsEnabled(true)  // --dump and --snapshot run without a panel.
         store.start()
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
         return store
@@ -118,7 +152,7 @@ enum Headless {
     static func snapshot(prefix: String) {
         let s = collect(seconds: 5)
         for scheme in [ColorScheme.light, .dark] {
-            let view = PopoverView(store: s, levels: s.levels)
+            let view = PopoverView(store: s)
                 .background(Color(nsColor: .windowBackgroundColor))
                 .environment(\.colorScheme, scheme)
             write(ImageRenderer(content: view), to: "\(prefix)-\(scheme == .dark ? "dark" : "light").png")
@@ -186,7 +220,7 @@ enum Headless {
             let store = MicStore()
             store.preview(state: state, caseConnected: box, levels: levels)
             for scheme in [ColorScheme.light, .dark] {
-                let view = PopoverView(store: store, levels: store.levels, showsFooterControls: false,
+                let view = PopoverView(store: store, showsFooterControls: false,
                                        drawsStaticSwitches: true)
                 writeWindow(view, dark: scheme == .dark, to: "\(dir)/panel-\(name)-\(scheme == .dark ? "dark" : "light").png")
             }

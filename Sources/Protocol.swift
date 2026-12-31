@@ -108,12 +108,12 @@ private func slotFor(_ mask: UInt8) -> Int? {
 
 /// Applies one packet to `state`. Returns per-slot input levels from 0x05 packets.
 @discardableResult
-func apply(packet pkt: [UInt8], to state: inout MicState) -> [Int: Int] {
-    guard pkt.count >= 13, pkt[9] == 0x5b, pkt[10] == 0x03 else { return [:] }
+func apply(packet pkt: [UInt8], to state: inout MicState, includeLevels: Bool = true) -> [Int: Int] {
+    guard pkt.count >= 17, pkt[9] == 0x5b, pkt[10] == 0x03 else { return [:] }
+    let typ = pkt[14]
+    if typ == 0x05 && !includeLevels { return [:] }
     let d = Array(pkt[11..<pkt.count - 2])
     let sz = d.count
-    guard sz >= 4 else { return [:] }
-    let typ = d[3]
 
     func u8(_ base: Int, _ off: Int) -> UInt8? { base + off < sz ? d[base + off] : nil }
     func bit(_ base: Int, _ off: Int, _ m: UInt8) -> Bool? { u8(base, off).map { $0 & m != 0 } }

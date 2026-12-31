@@ -149,7 +149,7 @@ struct PopoverView: View {
                 SectionCard(title: "Microphone") {
                     SettingRow(icon: "waveform.badge.minus", title: "Noise Cancellation",
                                value: noiseValue(s), on: s.noiseCancellation == true)
-                        .help("Set with the button on the mic. The receiver doesn't accept this change for Mic Mini 2.")
+                        .help("Set noise cancellation with the button on the mic.")
                     boolRow(icon: "dial.low", title: "Low Cut", current: s.lowCut) { .lowCut($0) }
                     ForEach(state.transmitters.filter { VoiceTone(tx: $0) != nil }, id: \.slot) { tx in
                         toneRow(tx)
@@ -181,7 +181,7 @@ struct PopoverView: View {
             }
             .frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 1) {
-                Text(state.rx?.name ?? "DJI Mic").font(.system(size: 13, weight: .semibold))
+                Text(state.displayName).font(.system(size: 13, weight: .semibold))
                 Text(statusLine).font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -223,7 +223,7 @@ struct PopoverView: View {
                         fraction: Battery.fraction(state.rx?.batteryLevel),
                         value: state.link == .searching ? "Unplugged" : (state.link == .busy ? "Busy" : "USB"),
                         color: .green, charging: false, ring: state.link == .connected,
-                        dimmed: state.link == .searching)
+                        dimmed: state.link == .searching, help: state.rx?.name)
                 .frame(maxWidth: .infinity)
             BatteryTile(icon: "shippingbox.fill", title: "Case", fraction: nil,
                         value: store.caseConnected ? "USB" : "Unplugged",

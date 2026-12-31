@@ -72,6 +72,17 @@ struct MicState: Equatable, Codable {
     var txSettings: TxSettings? = nil
 
     var transmitters: [TxInfo] { tx.keys.sorted().compactMap { tx[$0] } }
+
+    /// The USB receiver and its linked microphones can report different generations.
+    var displayName: String {
+        var models: [String] = []
+        for mic in transmitters {
+            if let name = mic.name, !name.isEmpty, !models.contains(name) { models.append(name) }
+        }
+        if !models.isEmpty { return models.joined(separator: " + ") }
+        if tx.isEmpty, let name = rx?.name, !name.isEmpty { return "Receiver · \(name)" }
+        return "DJI Mic"
+    }
 }
 
 /// Parses DUML-style frames (0x55 …) from the receiver's vendor bulk endpoint.
@@ -190,13 +201,19 @@ func apply(packet pkt: [UInt8], to state: inout MicState, includeLevels: Bool = 
         var t = state.tx[slot] ?? TxInfo(slot: slot)
         switch typ {
         case 0x01:
-            t.name = vstr(b, 42) ?? t.name
+            if let name = vstr(b, 42), name != t.name {
+                t.name = name
+                // A different model can take over the same slot between status reports.
+                t.voiceToneRich = nil
+                t.voiceToneBright = nil
+            }
             t.serial = fstr(b, 10, 14) ?? t.serial
             t.firmware = ver(b, 6) ?? t.firmware
         case 0x03:
             t.batteryLevel = bits(b, 7, 2, 0x07) ?? t.batteryLevel
             t.charging = bit(b, 7, 0x02) ?? t.charging
-            if t.name != "DJI Mic Mini" {
+            // Status can arrive before identification. Don't enable tone controls speculatively.
+            if let name = t.name, !name.isEmpty, name != "DJI Mic Mini" {
                 t.voiceToneRich = bit(b, 9, 0x40) ?? t.voiceToneRich
                 t.voiceToneBright = bit(b, 9, 0x80) ?? t.voiceToneBright
             }

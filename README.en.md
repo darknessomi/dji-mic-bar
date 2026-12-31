@@ -17,9 +17,9 @@ language preferences and supports English and Simplified Chinese.
 
 ## Install
 
-You need **macOS 26 or later on an Apple silicon Mac** and a DJI Mic Mini or Mic Mini 2
-receiver connected over USB-C. The app includes libusb. Neither installation nor building
-from source requires Homebrew.
+You need **macOS 26 or later on an Apple silicon Mac**. Connect a DJI Mic Mini receiver,
+DJI Mic Mini 2 receiver or DJI Mic Series Mobile Receiver over USB-C. The app includes libusb.
+Neither installation nor building from source requires Homebrew.
 
 1. Open [GitHub Releases](https://github.com/darknessomi/dji-mic-bar/releases/latest)
    and download the **.dmg** file under **Assets**.
@@ -117,8 +117,6 @@ or `12` for `gain`.
   its USB connection but doesn’t expose its battery level.
 - The receiver reports seven battery steps, with 1 for full and 7 for empty. The tooltip
   shows the remaining charge, so a full battery reads 7 of 7.
-- Other receivers supported by dji-mic-mo, including the DJI Mic Series Mobile Receiver
-  and Mini 2S, remain untested here.
 
 ## Credits
 

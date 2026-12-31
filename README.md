@@ -15,7 +15,7 @@
 
 ## 下载安装
 
-适用于搭载 **Apple 芯片、运行 macOS 26 或更高版本** 的 Mac。使用 USB-C 接入 DJI Mic Mini 或 Mic Mini 2 接收器。应用已内置 libusb，无需安装 Homebrew 或其他依赖。
+适用于搭载 **Apple 芯片、运行 macOS 26 或更高版本** 的 Mac。可通过 USB-C 接入 DJI Mic Mini 接收器、DJI Mic Mini 2 接收器或 DJI Mic 系列手机版接收器。应用已内置 libusb，无需安装 Homebrew 或其他依赖。
 
 1. 前往 [GitHub Releases](https://github.com/darknessomi/dji-mic-bar/releases/latest)，在 **Assets** 下下载 `.dmg` 安装包。
 2. 如有旧版正在运行，请先退出。打开 DMG，将 **DJI Mic Bar** 拖到「应用程序」。
@@ -85,7 +85,6 @@ $BIN --glyphs /tmp/glyphs.png        # 生成所有图标样式
 - 接收器的控制接口一次只能由一个程序占用。使用 DJI 网页工具或 `dji-mic-mo.py` 前请退出本应用，反之亦然。
 - 发射器放回充电盒后会关机，面板显示「未连接」。充电盒通过 USB 连接时不提供电量数据，只显示连接状态。
 - 接收器上报的电量值从 1（满电）到 7（耗尽）。悬停提示按剩余电量显示，满电为 7/7。
-- 尚未验证 dji-mic-mo 支持的其他型号，包括 DJI Mic 系列手机版接收器和 Mini 2S。
 
 ## 致谢
 
